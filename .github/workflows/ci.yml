@@ -51,6 +51,12 @@ jobs:
     name: Container Build & Smoke Tests
     needs: quality
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
+    outputs:
+      report_generated: ${{ steps.allure.outputs.report_generated }}
     steps:
       - uses: actions/checkout@v7
 
@@ -94,14 +100,54 @@ jobs:
             -v "${{ github.workspace }}/allure-results:/app/allure-results" \
             funda-tests:ci $PYTEST_ARGS
 
-      - name: Generate Allure HTML report
+      - name: Restore Allure 3 history
+        if: always()
+        uses: actions/cache@v6
+        with:
+          path: .allure-history
+          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            allure-history-${{ github.ref_name }}-
+            allure-history-main-
+
+      - name: Generate Allure 3 report
+        id: allure
         if: always()
         run: |
           if [ -d allure-results ] && [ -n "$(ls -A allure-results)" ]; then
-            npx --yes allure-commandline@2 generate allure-results --clean -o allure-report
+            mkdir -p .allure-history
+            npx --yes allure@3 generate allure-results --config ./allurerc.json
+            echo "report_generated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "report_generated=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Upload Allure results
+      - name: Publish Allure summary & checks
+        if: always() && steps.allure.outputs.report_generated == 'true'
+        uses: allure-framework/allure-action@v0.13.0
+        with:
+          report-directory: ./allure-report
+          remote-href: https://maksimkravchuk.github.io/funda-tests/
+          github-token: ${{ github.token }}
+          sections: |
+            new
+            flaky
+
+      - name: Configure GitHub Pages
+        if: >-
+          always() && steps.allure.outputs.report_generated == 'true' &&
+          (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/configure-pages@v6
+
+      - name: Upload GitHub Pages artifact
+        if: >-
+          always() && steps.allure.outputs.report_generated == 'true' &&
+          (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: allure-report
+
+      - name: Upload Allure results artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -109,10 +155,28 @@ jobs:
           path: allure-results/
           if-no-files-found: ignore
 
-      - name: Upload Allure HTML report
+      - name: Upload Allure report artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: allure-report
           path: allure-report/
           if-no-files-found: ignore
+
+  deploy-pages:
+    name: Publish Allure Report to GitHub Pages
+    needs: container-tests
+    if: >-
+      always() && needs.container-tests.outputs.report_generated == 'true' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

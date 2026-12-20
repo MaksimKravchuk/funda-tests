@@ -1,0 +1,15 @@
+{
+  "name": "Funda Smoke Tests",
+  "output": "./allure-report",
+  "historyPath": "./.allure-history/history.jsonl",
+  "plugins": {
+    "awesome": {
+      "options": {
+        "reportName": "Funda Smoke Tests",
+        "singleFile": false,
+        "reportLanguage": "en",
+        "publish": false
+      }
+    }
+  }
+}

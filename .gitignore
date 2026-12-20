@@ -15,6 +15,7 @@ __pycache__/
 # Test & report outputs
 allure-results/
 allure-report/
+.allure-history/
 test-results/
 playwright-report/
 *.log

@@ -69,8 +69,8 @@ uv run pytest -m "not smoke"
 # Run smoke tests in parallel
 uv run pytest -m smoke -n auto
 
-# Inspect Allure report locally (requires Allure CLI)
-allure serve allure-results
+# Inspect Allure 3 report locally
+npx allure@3 serve allure-results
 ```
 
 ### 3. Run in Docker
@@ -98,8 +98,9 @@ uv run funda-lint
 Configure the `FUNDA_USER_AGENT` secret under **Repository Settings → Secrets and variables → Actions**.
 
 The [CI workflow](.github/workflows/ci.yml) runs:
-1. `quality`: `ruff check`, `ruff format --check`, `basedpyright`, and offline self-checks.
-2. `smoke-tests`: Builds the Docker image, executes the smoke suite inside the container, and uploads both `allure-results` and the generated `allure-report` as workflow artifacts.
+1. `quality`: `ruff check`, `ruff format --check`, `basedpyright`, `funda-lint`, and offline self-checks.
+2. `container-tests`: Builds the Docker image, executes tests inside the container, builds an **Allure Report 3** ([allurerc.json](allurerc.json)) with cached run history, posts PR/check summaries via `allure-framework/allure-action`, and uploads report artifacts.
+3. `deploy-pages`: Publishes the latest Allure 3 HTML report from `main` to GitHub Pages: `https://maksimkravchuk.github.io/funda-tests/`.
 
 ## AI Usage Disclosure
 
