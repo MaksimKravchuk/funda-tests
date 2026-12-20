@@ -2,6 +2,8 @@
 
 Automated smoke test framework for [Funda](https://www.funda.nl), built with **Python**, **Playwright**, **pytest**, and **Allure**.
 
+**Latest Allure Report:** [maksimkravchuk.github.io/funda-tests](https://maksimkravchuk.github.io/funda-tests/)
+
 > **Safety notice:**
 > - **Never commit or publish** the robot-detection bypass User-Agent token. Store it only in your local gitignored `.env` file or in GitHub Actions Secrets (`FUNDA_USER_AGENT`).
 > - Tests must **never** submit real contact or viewing requests to Real Estate Agents.
@@ -40,6 +42,7 @@ Automated smoke test framework for [Funda](https://www.funda.nl), built with **P
 │   ├── test_lint.py           # Unit tests for custom AST lint rules
 │   └── smoke/                 # Smoke test suites
 ├── AGENTS.md                  # OKF root index, commands, and global rules
+├── allurerc.json              # Allure Report 3 configuration
 ├── Dockerfile
 ├── pyproject.toml
 └── .env.example
