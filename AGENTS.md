@@ -58,3 +58,4 @@ Consult the scoped `AGENTS.md` before editing files in a directory:
 
 - Flat root structure (`pages/`, `helpers/`, `tests/`) preferred over `src/` package nesting.
 - Custom framework rules are enforced deterministically via `uv run funda-lint` in CI, not just documented.
+- Use `main` as the default branch, target the latest stable Python (`3.15`), and keep GitHub Actions on their latest stable major tags.
