@@ -13,9 +13,7 @@ WORKDIR /app
 COPY .python-version pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --no-dev
 
-COPY pages ./pages
-COPY helpers ./helpers
-COPY tests ./tests
+COPY . .
 RUN uv sync --frozen --no-dev
 
 ENTRYPOINT ["uv", "run", "--no-sync", "pytest"]

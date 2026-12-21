@@ -22,7 +22,7 @@ from helpers.config import FUNDA_UA_PATTERN
 
 _SLEEP_MODULES = frozenset({"time", "asyncio"})
 _POM_DIR = "pages"
-_DEFAULT_AST_ROOTS = (Path("pages"), Path("helpers"), Path("tests"))
+_DEFAULT_AST_ROOTS = (Path("pages"), Path("models"), Path("helpers"), Path("tests"))
 _IGNORED_DIRS = frozenset(
     {
         ".git",
