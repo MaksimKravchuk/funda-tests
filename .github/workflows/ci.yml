@@ -104,7 +104,11 @@ jobs:
       - name: Check Allure results for the User-Agent token
         if: always()
         run: |
-          if grep -rqE 'Funda Interviewee/[0-9.]+ \([0-9a-fA-F-]{36}\)' allure-results; then
+          # Traces are zips, so their contents have to be unpacked to be searched.
+          # [^*] skips tokens that helpers/redact.py has already replaced with ***.
+          if { find allure-results -type f -exec cat {} +
+               find allure-results -name '*.zip' -exec unzip -p {} \;
+             } | grep -aqE 'Funda.{1,3}Interviewee[^*]{1,30}[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'; then
             sudo rm -rf allure-results
             echo "::error::FUNDA_USER_AGENT found in Allure results. Results deleted, not published."
             exit 1

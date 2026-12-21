@@ -61,7 +61,8 @@ That is 14 smoke tests. The other 12 pairwise combinations of the rental filters
 │   ├── config.py              # Pydantic Settings (masks FUNDA_USER_AGENT via SecretStr)
 │   ├── lint.py                # Custom AST linter (NO_SLEEP, NO_ASSERT_IN_POM, NO_EXPECT_IN_POM)
 │   ├── logging.py             # Loguru configuration
-│   └── pairwise.py            # Pairwise (2-way) case generator
+│   ├── pairwise.py            # Pairwise (2-way) case generator
+│   └── redact.py              # Strips the token from logs, Allure results and traces
 ├── tests/
 │   ├── AGENTS.md              # OKF rules: assertions, POM usage, parallel smoke suites
 │   ├── conftest.py            # Base shared config (logging, session settings)
@@ -139,7 +140,7 @@ The [CI workflow](.github/workflows/ci.yml) runs:
 - **Rental filters check the URL, not every listing:** a filter that reaches the URL but is ignored by the backend would not be caught.
 - **The cookie banner is blocked, not tested:** answering it reloads the page at a random moment, which made tests flaky. The banner deserves its own test.
 - **Not covered:** logging in, saving favourites (both need a test account), sorting, pagination, map view, mobile and browsers other than Chromium.
-- **The token in public reports:** pytest tracebacks print fixture values, so a browser start-up failure could have exposed `FUNDA_USER_AGENT` in the public Allure report. The value now hides itself in tracebacks, and CI deletes the results and fails if the token is ever found in them.
+- **The token in public reports:** pytest tracebacks print fixture values, so a browser start-up failure could have exposed `FUNDA_USER_AGENT` in the public Allure report. Playwright traces contain it in every request header. The value now hides itself in tracebacks, [helpers/redact.py](helpers/redact.py) strips it from logs, Allure results and traces after each run, and CI deletes the results and fails if the token is still found in them.
 
 ## AI Usage Disclosure
 

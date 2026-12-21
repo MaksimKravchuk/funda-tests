@@ -14,6 +14,7 @@ Cross-cutting framework utilities:
 - [config.py](config.py) — Typed Pydantic settings and secret validation.
 - [logging.py](logging.py) — Loguru configuration.
 - [lint.py](lint.py) — Custom AST linter (`funda-lint`).
+- [redact.py](redact.py) — Strips the `FUNDA_USER_AGENT` token from logs, Allure results, and Playwright traces.
 
 ## Patterns (Do)
 
