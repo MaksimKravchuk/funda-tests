@@ -1,6 +1,9 @@
 .git
+.gitignore
 .githooks
 .github
+.dockerignore
+Dockerfile
 .agents
 AGENTS.md
 **/AGENTS.md
