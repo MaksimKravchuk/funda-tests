@@ -21,13 +21,13 @@ uv run ruff check .
 uv run ruff format --check .
 uv run basedpyright
 uv run funda-lint
-uv run pytest -m "not smoke"
+uv run pytest --collect-only
 ```
 
-Run smoke tests (requires `FUNDA_USER_AGENT` in `.env` or environment):
+Run the tests (requires `FUNDA_USER_AGENT` in `.env` or environment):
 
 ```bash
-uv run pytest -m smoke -n auto
+uv run pytest -n auto
 ```
 
 ## Directory Index (OKF)
@@ -37,7 +37,7 @@ Consult the scoped `AGENTS.md` before editing files in a directory:
 - [pages/AGENTS.md](pages/AGENTS.md) — Page Object Model patterns, locator priority, and forbidden assertions.
 - [models/AGENTS.md](models/AGENTS.md) — Pydantic test data and domain models (immutable, JSON-ready, `SecretStr` for credentials).
 - [helpers/AGENTS.md](helpers/AGENTS.md) — Config, logging, custom AST linter, and shared utilities.
-- [tests/AGENTS.md](tests/AGENTS.md) — Pytest fixtures, Allure reporting, smoke suites, and parallel safety.
+- [tests/AGENTS.md](tests/AGENTS.md) — Pytest fixtures, Allure reporting, the five suites, and parallel safety.
 - [.agents/skills/continual-learning/SKILL.md](.agents/skills/continual-learning/SKILL.md) — Skill for distilling durable session learnings into these OKF files.
 
 ## Patterns (Do)

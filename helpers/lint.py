@@ -4,6 +4,8 @@ Rules:
 - NO_SLEEP: forbids time.sleep, asyncio.sleep, and Playwright's wait_for_timeout everywhere.
 - NO_ASSERT_IN_POM: forbids `assert` statements in Page Objects (raise explicit errors instead).
 - NO_EXPECT_IN_POM: forbids Playwright `expect` imports/calls in Page Objects.
+- STEP_IN_POM: requires an `allure.step` in every Page Object method that isn't just a locator.
+- EXPECT_IN_CHECK_STEP: requires every `expect` in tests to be inside `allure.step("Check: ...")`.
 - NO_HARDCODED_SECRET: blocks hardcoded Funda User-Agent tokens in repository files.
 - NO_ENV_FILE: blocks staging/committing `.env` files (except `.env.example`).
 """
@@ -58,6 +60,30 @@ def _is_page_object(path: Path) -> bool:
     return _POM_DIR in path.parts and "tests" not in path.parts
 
 
+def _is_step(node: ast.AST) -> bool:
+    return isinstance(node, ast.Call) and ast.unparse(node.func) == "allure.step"
+
+
+def _is_check_step(node: ast.expr) -> bool:
+    return (
+        isinstance(node, ast.Call)
+        and _is_step(node)
+        and bool(node.args)
+        and ast.unparse(node.args[0]).lstrip("f'\"").startswith("Check: ")
+    )
+
+
+def _needs_step(method: ast.FunctionDef) -> bool:
+    """Locator getters, properties and dunder methods do nothing on the page."""
+    is_property = any(ast.unparse(item) == "property" for item in method.decorator_list)
+    is_locator_getter = (
+        not method.name.startswith("_")
+        and method.returns is not None
+        and ast.unparse(method.returns) == "Locator"
+    )
+    return not (is_property or is_locator_getter or method.name.startswith("__"))
+
+
 def _is_secret_env_file(path: Path) -> bool:
     name = path.name
     return name == ".env" or (name.startswith(".env.") and name != ".env.example")
@@ -67,6 +93,8 @@ class _RuleVisitor(ast.NodeVisitor):
     def __init__(self, path: Path, *, is_pom: bool) -> None:
         self.path = path
         self.is_pom = is_pom
+        self.is_test = "tests" in path.parts
+        self._in_check_step = False
         self.violations: list[Violation] = []
         self._sleep_module_aliases: set[str] = set()
         self._sleep_func_aliases: set[str] = set()
@@ -110,6 +138,27 @@ class _RuleVisitor(ast.NodeVisitor):
                 )
         self.generic_visit(node)
 
+    def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        for method in node.body:
+            if (
+                self.is_pom
+                and isinstance(method, ast.FunctionDef)
+                and _needs_step(method)
+                and not any(_is_step(child) for child in ast.walk(method))
+            ):
+                self._add(
+                    method,
+                    "STEP_IN_POM",
+                    f"Wrap the body of '{method.name}' in 'with allure.step(...)'.",
+                )
+        self.generic_visit(node)
+
+    def visit_With(self, node: ast.With) -> None:
+        outer = self._in_check_step
+        self._in_check_step = outer or any(_is_check_step(i.context_expr) for i in node.items)
+        self.generic_visit(node)
+        self._in_check_step = outer
+
     def visit_Assert(self, node: ast.Assert) -> None:
         if self.is_pom:
             self._add(
@@ -147,6 +196,12 @@ class _RuleVisitor(ast.NodeVisitor):
                     "and raise explicit exceptions in POMs.",
                 )
         elif isinstance(func, ast.Name):
+            if self.is_test and func.id == "expect" and not self._in_check_step:
+                self._add(
+                    node,
+                    "EXPECT_IN_CHECK_STEP",
+                    "Put 'expect' inside 'with allure.step(\"Check: <what is checked>\")'.",
+                )
             if func.id in self._sleep_func_aliases:
                 self._add(
                     node,

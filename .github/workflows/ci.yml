@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       pytest_args:
-        description: "Extra pytest arguments (e.g. -m smoke -n auto)"
+        description: "Extra pytest arguments (e.g. -n auto -k search)"
         required: false
-        default: "-m smoke -n auto"
+        default: "-n auto"
 
 permissions:
   contents: read
@@ -18,9 +18,12 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TOKEN_PATTERN: '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
+
 jobs:
   quality:
-    name: Lint, Typecheck & Unit Checks
+    name: Lint & Typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -44,8 +47,8 @@ jobs:
       - name: Custom framework lint & secret scan
         run: uv run funda-lint
 
-      - name: Framework self-checks
-        run: uv run pytest -m "not smoke"
+      - name: Verify pytest test collection
+        run: uv run pytest --collect-only
 
   container-tests:
     name: Container Build & Smoke Tests
@@ -72,17 +75,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Verify container offline checks
+      - name: Verify container test collection
         run: |
           mkdir -p "${{ github.workspace }}/allure-results"
           docker run --rm --ipc=host \
             -v "${{ github.workspace }}/allure-results:/app/allure-results" \
-            funda-tests:ci -m "not smoke"
+            funda-tests:ci --collect-only
 
       - name: Run live smoke tests in container
         env:
           FUNDA_USER_AGENT: ${{ secrets.FUNDA_USER_AGENT }}
-          PYTEST_ARGS: ${{ inputs.pytest_args || '-m smoke -n auto' }}
+          PYTEST_ARGS: ${{ inputs.pytest_args || '-n auto' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -z "$FUNDA_USER_AGENT" ]; then
@@ -94,11 +97,27 @@ jobs:
             exit 0
           fi
 
+          # GitHub masks only the exact secret; also mask the bare token for shortened output.
+          grep -oE "$TOKEN_PATTERN" <<< "$FUNDA_USER_AGENT" | sed 's/^/::add-mask::/'
+
           # shellcheck disable=SC2086
           docker run --rm --ipc=host \
             -e FUNDA_USER_AGENT \
             -v "${{ github.workspace }}/allure-results:/app/allure-results" \
             funda-tests:ci $PYTEST_ARGS
+
+      # The report is published on public GitHub Pages: never let the token get that far.
+      - name: Check Allure results for the User-Agent token
+        if: always()
+        env:
+          FUNDA_USER_AGENT: ${{ secrets.FUNDA_USER_AGENT }}
+        run: |
+          token=$(grep -oE "$TOKEN_PATTERN" <<< "$FUNDA_USER_AGENT" || true)
+          if [ -n "$token" ] && grep -rqF "$token" allure-results; then
+            sudo rm -rf allure-results
+            echo "::error::FUNDA_USER_AGENT found in Allure results. Results deleted, not published."
+            exit 1
+          fi
 
       - name: Restore Allure 3 history
         if: always()
