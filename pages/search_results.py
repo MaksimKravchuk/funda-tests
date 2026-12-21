@@ -63,6 +63,26 @@ class SearchResultsPage(BasePage):
         """First visible organic property listing link."""
         return self.listing_links.first
 
+    def listing_facts(self, icon_label: str) -> Locator:
+        """One fact of every listing, found by the label of its icon."""
+        icon = self.page.get_by_role("img", name=icon_label, exact=True)
+        return self.page.get_by_role("listitem").filter(has=icon)
+
+    @property
+    def prices(self) -> Locator:
+        """Price of every listing: the block above the address link."""
+        return self.listing_links.locator("xpath=preceding-sibling::div")
+
+    @property
+    def floor_areas(self) -> Locator:
+        """Floor area of every listing."""
+        return self.listing_facts("Woonoppervlakte")
+
+    @property
+    def bedrooms(self) -> Locator:
+        """Number of bedrooms of every listing."""
+        return self.listing_facts("Slaapkamers")
+
     @property
     def _open_popover(self) -> Locator:
         return self.page.locator('[data-reka-popper-content-wrapper] [role="dialog"]')

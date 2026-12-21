@@ -10,7 +10,6 @@ from models.search import AgentService
 from pages.agents import AgentResultsPage, AgentSearchPage
 
 
-@pytest.mark.smoke
 @allure.feature("Find an agent")
 @allure.story("Search by area")
 @pytest.mark.parametrize("service", list(AgentService), ids=lambda value: value.value)
@@ -27,7 +26,6 @@ def test_search_agents_by_area(page: Page, service: AgentService) -> None:
         expect(results_page.agent_names.first).to_be_visible()
 
 
-@pytest.mark.smoke
 @allure.feature("Find an agent")
 @allure.story("Agent profile")
 def test_agent_profile_opens_from_results(page: Page) -> None:

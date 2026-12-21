@@ -9,7 +9,7 @@ from playwright.sync_api import Page, expect
 from models.search import ListingType
 from pages.search_results import SearchResultsPage
 
-pytestmark = [pytest.mark.smoke, pytest.mark.usefixtures("block_agent_requests")]
+pytestmark = pytest.mark.usefixtures("block_agent_requests")
 
 
 @allure.feature("Contact agent")

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       pytest_args:
-        description: "Extra pytest arguments (e.g. -m smoke -n auto)"
+        description: "Extra pytest arguments (e.g. -n auto -k search)"
         required: false
-        default: "-m smoke -n auto"
+        default: "-n auto"
 
 permissions:
   contents: read
@@ -85,7 +85,7 @@ jobs:
       - name: Run live smoke tests in container
         env:
           FUNDA_USER_AGENT: ${{ secrets.FUNDA_USER_AGENT }}
-          PYTEST_ARGS: ${{ inputs.pytest_args || '-m smoke -n auto' }}
+          PYTEST_ARGS: ${{ inputs.pytest_args || '-n auto' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -z "$FUNDA_USER_AGENT" ]; then

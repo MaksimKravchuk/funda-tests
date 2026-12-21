@@ -10,7 +10,6 @@ from models.search import ListingType
 from pages.search_results import SearchResultsPage
 
 
-@pytest.mark.smoke
 @allure.feature("Listing detail")
 @allure.story("Key listing information")
 @pytest.mark.parametrize("listing_type", list(ListingType), ids=lambda value: value.value)
@@ -33,7 +32,6 @@ def test_listing_shows_key_information(page: Page, listing_type: ListingType) ->
         expect(listing_page.living_area).to_contain_text("m²")
 
 
-@pytest.mark.smoke
 @allure.feature("Listing detail")
 @allure.story("Photo gallery")
 def test_listing_photo_gallery_opens(page: Page) -> None:

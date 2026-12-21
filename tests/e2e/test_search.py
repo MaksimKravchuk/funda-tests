@@ -1,4 +1,4 @@
-"""Search tests: Koop/Huur and rental filters (one smoke case, the rest regression)."""
+"""Search tests: Koop/Huur and rental filters."""
 
 import re
 
@@ -9,6 +9,7 @@ from playwright.sync_api import Page, expect
 from helpers.pairwise import generate_pairwise
 from models.search import ListingType, PriceRange, PropertyType, RentalSearchCriteria
 from pages.home import HomePage
+from pages.search_results import SearchResultsPage
 
 RENTAL_FILTER_PARAMETERS = {
     "location": ("Amsterdam", "Rotterdam"),
@@ -26,11 +27,8 @@ RENTAL_FILTER_PARAMETERS = {
 RENTAL_PAIRWISE_CASES = [
     RentalSearchCriteria(**combo) for combo in generate_pairwise(RENTAL_FILTER_PARAMETERS)
 ]
-# One case that uses every filter is enough for smoke; the other combinations are regression.
-SMOKE_CASE = next(case for case in RENTAL_PAIRWISE_CASES if None not in dict(case).values())
 
 
-@pytest.mark.smoke
 @allure.feature("Search")
 @allure.story("Buy vs Rent search")
 @pytest.mark.parametrize(
@@ -65,17 +63,7 @@ def test_search_listings_by_type(page: Page, listing_type: ListingType) -> None:
 
 @allure.feature("Search")
 @allure.story("Rental pairwise filters")
-@pytest.mark.parametrize(
-    "criteria",
-    [
-        pytest.param(
-            case,
-            id=case.test_id,
-            marks=pytest.mark.smoke if case is SMOKE_CASE else pytest.mark.regression,
-        )
-        for case in RENTAL_PAIRWISE_CASES
-    ],
-)
+@pytest.mark.parametrize("criteria", RENTAL_PAIRWISE_CASES, ids=lambda criteria: criteria.test_id)
 def test_rental_search_pairwise_filters(page: Page, criteria: RentalSearchCriteria) -> None:
     allure.dynamic.title(f"Rental search filters: {criteria.test_id}")
 
@@ -127,3 +115,21 @@ def test_rental_search_pairwise_filters(page: Page, criteria: RentalSearchCriter
             expect(results_page.first_listing).to_have_attribute(
                 "href", re.compile(r"/detail/huur/")
             )
+
+
+# The pairwise test proves that filters reach the URL; this one, that the results respect the URL.
+@allure.feature("Search")
+@allure.story("Results match the filters")
+def test_rental_results_match_filters(page: Page) -> None:
+    results_page = SearchResultsPage(page).open(
+        "/zoeken/huur/?selected_area=amsterdam&price=1000-2000&floor_area=75-&bedrooms=2-"
+    )
+
+    for name, values, allowed in (
+        ("price is € 1.000 to € 2.000", results_page.prices, r"€ (1\.\d{3}|2\.000) "),
+        ("floor area is at least 75 m²", results_page.floor_areas, r"^(7[5-9]|[89]\d|\d{3,}) m²"),
+        ("home has at least 2 bedrooms", results_page.bedrooms, r"^([2-9]|\d{2,})$"),
+    ):
+        with allure.step(f"Check: every {name}"):
+            expect(values.first).to_be_visible()
+            expect(values.filter(has_not_text=re.compile(allowed))).to_have_count(0)

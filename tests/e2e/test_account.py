@@ -3,14 +3,13 @@
 import re
 
 import allure
-import pytest
 from playwright.sync_api import Page, expect
 
 from pages.account import FavouritesPage
 from pages.home import HomePage
 
 
-@pytest.mark.smoke
+# Only proves that visitors can reach the login form: logging in needs a test account.
 @allure.feature("Account access")
 @allure.story("Login form")
 def test_login_form_opens_from_header(page: Page) -> None:
@@ -25,7 +24,6 @@ def test_login_form_opens_from_header(page: Page) -> None:
         expect(login_page.submit_button).to_be_enabled()
 
 
-@pytest.mark.smoke
 @allure.feature("Account access")
 @allure.story("Login-gated pages")
 def test_favourites_ask_anonymous_visitor_to_log_in(page: Page) -> None:
