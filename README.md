@@ -59,7 +59,7 @@ Another 12 rental filter combinations are marked `regression` and run on demand.
 4. **[models/](models/)**: typed test data, such as rental search criteria.
 5. **[helpers/](helpers/)**: settings, logging, token redaction, the pairwise generator and `funda-lint`.
 
-`funda-lint` is a small custom linter that enforces the project rules: no sleeps, no assertions in page objects, no token in the code. The `AGENTS.md` files describe the same rules for AI agents. [CI](.github/workflows/ci.yml) runs the linters and the smoke tests in Docker, and publishes the [Allure report](https://maksimkravchuk.github.io/funda-tests/) from `main`.
+`funda-lint` is a small custom linter that enforces the project rules: no sleeps, no assertions in page objects, every action and check is an Allure step, no token in the code. The `AGENTS.md` files describe the same rules for AI agents. [CI](.github/workflows/ci.yml) runs the linters and the smoke tests in Docker, and publishes the [Allure report](https://maksimkravchuk.github.io/funda-tests/) from `main`.
 
 ## Trade-offs and limitations
 

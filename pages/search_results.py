@@ -27,9 +27,15 @@ class SearchResultsPage(BasePage):
 
     def open_for(self, listing_type: ListingType, location: str) -> Self:
         """Open results directly by URL; the price filter skips 'price on request' listings."""
-        return self.open(
-            f"/zoeken/{listing_type.value}/?selected_area={location.lower()}&price=500-"
-        )
+        with allure.step(f"Open {listing_type.tab_label} search results for '{location}'"):
+            return self.open(
+                f"/zoeken/{listing_type.value}/?selected_area={location.lower()}&price=500-"
+            )
+
+    def read_first_listing_street(self) -> str:
+        """Street and house number of the first organic listing."""
+        with allure.step("Read the street of the first listing"):
+            return self.first_listing.inner_text().splitlines()[0].strip()
 
     def open_first_listing(self) -> ListingDetailPage:
         """Open the first organic listing."""
@@ -64,20 +70,23 @@ class SearchResultsPage(BasePage):
     def _open_filter_popover(self, label: str) -> Locator:
         # shortcut: opens quick filters by default Dutch label (assumes unfiltered bar);
         # switch to the "Alle filters" drawer if tests ever modify an already-set filter.
-        self.wait_until_interactive()
-        self.page.get_by_role("button", name=label, exact=True).click()
-        popover = self._open_popover
-        popover.wait_for()
+        with allure.step(f"Open the '{label}' filter"):
+            self.wait_until_interactive()
+            self.page.get_by_role("button", name=label, exact=True).click()
+            popover = self._open_popover
+            popover.wait_for()
         return popover
 
     def _close_filter_popover(self, popover: Locator) -> None:
-        self.page.keyboard.press("Escape")
-        popover.wait_for(state="hidden")
+        with allure.step("Close the filter"):
+            self.page.keyboard.press("Escape")
+            popover.wait_for(state="hidden")
 
     def _fill_range_input(self, test_id: str, value: int) -> None:
-        field = self.page.get_by_test_id(test_id).get_by_role("combobox")
-        field.fill(str(value))
-        field.press("Enter")
+        with allure.step(f"Enter {value} in {test_id}"):
+            field = self.page.get_by_test_id(test_id).get_by_role("combobox")
+            field.fill(str(value))
+            field.press("Enter")
 
     def filter_by_price(self, price: PriceRange) -> Self:
         """Apply minimum and/or maximum price in the Prijs quick filter."""
@@ -133,14 +142,15 @@ class SearchResultsPage(BasePage):
 
     def apply_rental_filters(self, criteria: RentalSearchCriteria) -> Self:
         """Apply all non-empty quick filters from a RentalSearchCriteria object."""
-        if criteria.price is not None:
-            self.filter_by_price(criteria.price)
-        if criteria.property_type is not None:
-            self.filter_by_property_type(criteria.property_type)
-        if criteria.min_floor_area is not None:
-            self.filter_by_min_floor_area(criteria.min_floor_area)
-        if criteria.min_bedrooms is not None:
-            self.filter_by_min_bedrooms(criteria.min_bedrooms)
-        if criteria.listed_within_days is not None:
-            self.filter_by_listed_within(criteria.listed_within_days)
+        with allure.step("Apply rental filters"):
+            if criteria.price is not None:
+                self.filter_by_price(criteria.price)
+            if criteria.property_type is not None:
+                self.filter_by_property_type(criteria.property_type)
+            if criteria.min_floor_area is not None:
+                self.filter_by_min_floor_area(criteria.min_floor_area)
+            if criteria.min_bedrooms is not None:
+                self.filter_by_min_bedrooms(criteria.min_bedrooms)
+            if criteria.listed_within_days is not None:
+                self.filter_by_listed_within(criteria.listed_within_days)
         return self

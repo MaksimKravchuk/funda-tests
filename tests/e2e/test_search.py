@@ -45,17 +45,22 @@ def test_search_listings_by_type(page: Page, listing_type: ListingType) -> None:
     home_page = HomePage(page).open()
     results_page = home_page.search(location, listing_type=listing_type)
 
-    expect(page).to_have_url(
-        re.compile(rf"/zoeken/{listing_type.value}/?\?.*selected_area={location.lower()}", re.I)
-    )
-    expect(results_page.heading).to_be_visible()
-    expect(results_page.heading).to_contain_text(listing_type.heading_keyword, ignore_case=True)
-    expect(results_page.heading).to_contain_text(location, ignore_case=True)
-    expect(results_page.first_listing).to_be_visible()
-    expect(results_page.first_listing).to_have_attribute(
-        "href",
-        re.compile(rf"/detail/{listing_type.value}/"),
-    )
+    with allure.step(f"Check: the URL is a {listing_type.tab_label} search in {location}"):
+        expect(page).to_have_url(
+            re.compile(rf"/zoeken/{listing_type.value}/?\?.*selected_area={location.lower()}", re.I)
+        )
+
+    with allure.step(f"Check: the heading names {listing_type.heading_keyword} in {location}"):
+        expect(results_page.heading).to_be_visible()
+        expect(results_page.heading).to_contain_text(listing_type.heading_keyword, ignore_case=True)
+        expect(results_page.heading).to_contain_text(location, ignore_case=True)
+
+    with allure.step(f"Check: the first result is a {listing_type.tab_label} listing"):
+        expect(results_page.first_listing).to_be_visible()
+        expect(results_page.first_listing).to_have_attribute(
+            "href",
+            re.compile(rf"/detail/{listing_type.value}/"),
+        )
 
 
 @allure.feature("Search")
@@ -74,40 +79,51 @@ def test_search_listings_by_type(page: Page, listing_type: ListingType) -> None:
 def test_rental_search_pairwise_filters(page: Page, criteria: RentalSearchCriteria) -> None:
     allure.dynamic.title(f"Rental search filters: {criteria.test_id}")
 
-    home_page = HomePage(page).open()
-    results_page = home_page.search(criteria.location, listing_type=ListingType.RENT)
-
-    expect(page).to_have_url(
-        re.compile(rf"/zoeken/huur/?\?.*selected_area={criteria.location.lower()}", re.I)
-    )
+    with allure.step("Setup: search rental listings"):
+        home_page = HomePage(page).open()
+        results_page = home_page.search(criteria.location, listing_type=ListingType.RENT)
+        with allure.step(f"Check: the URL is a rental search in {criteria.location}"):
+            expect(page).to_have_url(
+                re.compile(rf"/zoeken/huur/?\?.*selected_area={criteria.location.lower()}", re.I)
+            )
 
     results_page.apply_rental_filters(criteria)
 
-    expect(page).to_have_url(re.compile(r"/zoeken/huur"))
-    expect(page).to_have_url(
-        re.compile(rf"[?&]selected_area={re.escape(criteria.location.lower())}(?:&|$)")
-    )
-    if criteria.price is not None:
+    with allure.step("Check: every filter is in the URL"):
+        expect(page).to_have_url(re.compile(r"/zoeken/huur"))
         expect(page).to_have_url(
-            re.compile(rf"[?&]price={re.escape(criteria.price.url_param)}(?:&|$)")
+            re.compile(rf"[?&]selected_area={re.escape(criteria.location.lower())}(?:&|$)")
         )
-    if criteria.property_type is not None:
-        expect(page).to_have_url(
-            re.compile(rf"[?&]object_type={re.escape(criteria.property_type.value)}(?:&|$)")
-        )
-    if criteria.min_floor_area is not None:
-        expect(page).to_have_url(re.compile(rf"[?&]floor_area={criteria.min_floor_area}-(?:&|$)"))
-    if criteria.min_bedrooms is not None:
-        expect(page).to_have_url(re.compile(rf"[?&]bedrooms={criteria.min_bedrooms}-(?:&|$)"))
-    if criteria.listed_within_days is not None:
-        expect(page).to_have_url(
-            re.compile(rf"[?&]publication_date={criteria.listed_within_days}(?:&|$)")
-        )
+        if criteria.price is not None:
+            expect(page).to_have_url(
+                re.compile(rf"[?&]price={re.escape(criteria.price.url_param)}(?:&|$)")
+            )
+        if criteria.property_type is not None:
+            expect(page).to_have_url(
+                re.compile(rf"[?&]object_type={re.escape(criteria.property_type.value)}(?:&|$)")
+            )
+        if criteria.min_floor_area is not None:
+            expect(page).to_have_url(
+                re.compile(rf"[?&]floor_area={criteria.min_floor_area}-(?:&|$)")
+            )
+        if criteria.min_bedrooms is not None:
+            expect(page).to_have_url(re.compile(rf"[?&]bedrooms={criteria.min_bedrooms}-(?:&|$)"))
+        if criteria.listed_within_days is not None:
+            expect(page).to_have_url(
+                re.compile(rf"[?&]publication_date={criteria.listed_within_days}(?:&|$)")
+            )
 
-    expect(results_page.heading).to_be_visible()
-    expect(results_page.heading).to_contain_text(ListingType.RENT.heading_keyword, ignore_case=True)
-    expect(results_page.heading).to_contain_text(criteria.location, ignore_case=True)
-    expect(results_page.first_listing.or_(results_page.zero_results_heading)).to_be_visible()
+    with allure.step(f"Check: the heading names rental homes in {criteria.location}"):
+        expect(results_page.heading).to_be_visible()
+        expect(results_page.heading).to_contain_text(
+            ListingType.RENT.heading_keyword, ignore_case=True
+        )
+        expect(results_page.heading).to_contain_text(criteria.location, ignore_case=True)
 
-    if results_page.first_listing.is_visible():
-        expect(results_page.first_listing).to_have_attribute("href", re.compile(r"/detail/huur/"))
+    with allure.step("Check: rental listings or zero results are shown"):
+        expect(results_page.first_listing.or_(results_page.zero_results_heading)).to_be_visible()
+
+        if results_page.first_listing.is_visible():
+            expect(results_page.first_listing).to_have_attribute(
+                "href", re.compile(r"/detail/huur/")
+            )

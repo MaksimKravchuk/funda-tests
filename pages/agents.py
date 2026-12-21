@@ -36,6 +36,10 @@ class AgentResultsPage(BasePage):
     def agent_names(self) -> Locator:
         return self.page.locator('a[href*="/makelaar/"]').get_by_role("heading", level=3)
 
+    def read_first_agent_name(self) -> str:
+        with allure.step("Read the name of the first agent"):
+            return self.agent_names.first.inner_text().strip()
+
     def open_first_agent(self) -> AgentProfilePage:
         with allure.step("Open first agent profile"):
             self.agent_names.first.click()
@@ -49,7 +53,8 @@ class AgentSearchPage(BasePage):
 
     def open_for(self, service: AgentService) -> AgentSearchPage:
         """Open the wizard with the service (buying or selling help) preselected."""
-        return self.open(f"{self.path}{service.value}/")
+        with allure.step(f"Open agent search for service '{service.value}'"):
+            return self.open(f"{self.path}{service.value}/")
 
     def search_by_area(self, area: str) -> AgentResultsPage:
         """Search agents by city ('Plaats') using the area autocomplete."""

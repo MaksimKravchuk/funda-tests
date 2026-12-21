@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import allure
 import pytest
 
 from helpers.config import Settings
@@ -27,4 +28,5 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
 @pytest.fixture(scope="session")
 def settings() -> Settings:
     """Provide typed framework settings for the test session."""
-    return Settings()
+    with allure.step("Load settings"):
+        return Settings()

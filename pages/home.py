@@ -59,8 +59,8 @@ class HomePage(BasePage):
         if not query:
             raise ValueError("Search location must not be empty.")
 
-        self.select_listing_type(listing_type)
         with allure.step(f"Search {listing_type.tab_label} listings for '{query}'"):
+            self.select_listing_type(listing_type)
             logger.info("Searching Funda {} listings for '{}'", listing_type.value, query)
             self.search_input.click()
             self.search_input.fill(query)

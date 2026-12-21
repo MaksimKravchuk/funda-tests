@@ -33,18 +33,19 @@ def browser_context_args(
     settings: Settings,
 ) -> dict[str, Any]:
     """Configure Playwright contexts with Funda's base URL, User-Agent, locale, and viewport."""
-    return {
-        **browser_context_args,
-        "base_url": browser_context_args.get("base_url") or settings.base_url,
-        "user_agent": settings.require_user_agent(),
-        "locale": settings.locale,
-        # Service workers can bypass context.route(), which block_agent_requests relies on.
-        "service_workers": "block",
-        "viewport": {
-            "width": settings.viewport_width,
-            "height": settings.viewport_height,
-        },
-    }
+    with allure.step("Configure the browser: base URL, User-Agent, locale, viewport"):
+        return {
+            **browser_context_args,
+            "base_url": browser_context_args.get("base_url") or settings.base_url,
+            "user_agent": settings.require_user_agent(),
+            "locale": settings.locale,
+            # Service workers can bypass context.route(), which block_agent_requests relies on.
+            "service_workers": "block",
+            "viewport": {
+                "width": settings.viewport_width,
+                "height": settings.viewport_height,
+            },
+        }
 
 
 @pytest.fixture
@@ -58,7 +59,8 @@ def block_agent_requests(context: BrowserContext) -> None:
         else:
             route.fallback()
 
-    context.route("**/*", _guard)
+    with allure.step("Block requests to real agents"):
+        context.route("**/*", _guard)
 
 
 @pytest.fixture
@@ -68,7 +70,8 @@ def context(context: BrowserContext) -> BrowserContext:
     Third parties such as Google would receive the secret User-Agent, and the cookie banner
     reloads the page when answered, which wipes the test's input.
     """
-    context.route(_THIRD_PARTY_URL, lambda route: route.abort())
+    with allure.step("Block all hosts except Funda's own"):
+        context.route(_THIRD_PARTY_URL, lambda route: route.abort())
     return context
 
 
@@ -79,9 +82,10 @@ def page(
     request: pytest.FixtureRequest,
 ) -> Generator[Page]:
     """Apply configured timeouts and attach failure screenshot + URL to Allure."""
-    page.set_default_timeout(settings.timeout_ms)
-    page.set_default_navigation_timeout(settings.timeout_ms)
-    expect.set_options(timeout=settings.timeout_ms)
+    with allure.step(f"Set timeouts to {settings.timeout_ms} ms"):
+        page.set_default_timeout(settings.timeout_ms)
+        page.set_default_navigation_timeout(settings.timeout_ms)
+        expect.set_options(timeout=settings.timeout_ms)
 
     yield page
 
@@ -89,13 +93,14 @@ def page(
     failed = any(report.failed for report in reports.values())
     if failed and not page.is_closed():
         logger.warning("Test failed at URL: {}", page.url)
-        allure.attach(
-            page.url,
-            name="Failure URL",
-            attachment_type=allure.attachment_type.URI_LIST,
-        )
-        allure.attach(
-            page.screenshot(full_page=True),
-            name="Failure Screenshot",
-            attachment_type=allure.attachment_type.PNG,
-        )
+        with allure.step("Attach the URL and a screenshot of the failed page"):
+            allure.attach(
+                page.url,
+                name="Failure URL",
+                attachment_type=allure.attachment_type.URI_LIST,
+            )
+            allure.attach(
+                page.screenshot(full_page=True),
+                name="Failure Screenshot",
+                attachment_type=allure.attachment_type.PNG,
+            )

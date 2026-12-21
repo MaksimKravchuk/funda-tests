@@ -29,7 +29,5 @@ class BasePage:
 
     def wait_until_interactive(self) -> None:
         """Wait for Nuxt hydration; earlier clicks are ignored and typed text is wiped."""
-        self.page.wait_for_function("() => window.useNuxtApp?.().isHydrating === false")
-
-    def title(self) -> str:
-        return self.page.title()
+        with allure.step("Wait until the page is interactive"):
+            self.page.wait_for_function("() => window.useNuxtApp?.().isHydrating === false")

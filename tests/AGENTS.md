@@ -17,6 +17,9 @@ tags: [tests, pytest, playwright, smoke, allure]
 ## Patterns (Do)
 
 - Own all assertions here: use Playwright `expect(...)` for auto-retrying UI assertions and plain `assert` for Python values.
+- Put every `expect(...)` inside `with allure.step("Check: <what is checked>")`; group checks of the same thing in one step. Enforced by `funda-lint` (`EXPECT_IN_CHECK_STEP`).
+- Wrap test preparation in `with allure.step("Setup: ...")` and fixture bodies in `with allure.step(...)`. Page Object actions already are steps, so don't wrap them again.
+- Never put `FUNDA_USER_AGENT` in a step title.
 - Drive Funda interactions through Page Objects from `pages/` rather than scattering raw locators in test files.
 - Keep `@pytest.mark.smoke` for the few checks that should block a release; mark wider combinations `@pytest.mark.regression`. Also annotate suites cleanly with Allure (`@allure.feature`, `@allure.story`, `@allure.title`).
 - Use the `block_agent_requests` fixture in every test that opens a contact or viewing request form.

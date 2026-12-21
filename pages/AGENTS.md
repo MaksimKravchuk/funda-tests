@@ -20,7 +20,7 @@ Page Objects encapsulating Funda UI locators, navigation, and user actions, inhe
   3. Other semantic locators (`get_by_label`, `get_by_placeholder`, `get_by_text`).
   4. CSS or XPath selectors only as a last resort when no test ID or semantic role exists.
 - Inherit from `BasePage` and define a clear relative `path: ClassVar[str]`.
-- Wrap domain-level user actions in `allure.step(...)` for readable Allure reports.
+- Wrap the body of every method that does something on the page (open, click, type, wait, read) in `with allure.step(...)`. Locator getters need no step. Enforced by `funda-lint` (`STEP_IN_POM`).
 - Raise explicit exceptions (`ValueError`, `RuntimeError`, etc.) when preconditions fail or expected UI state is invalid/missing.
 - Return domain data, state values, locators (for test-side `expect`), or the next Page Object.
 - Call `self.wait_until_interactive()` before the first button click or input on a freshly loaded page: Funda ignores both until Nuxt has hydrated, even after `load`. Plain links (`<a href>`) work without it.

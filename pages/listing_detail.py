@@ -38,6 +38,11 @@ class ListingDetailPage(BasePage):
         """Photos shown in the full media gallery."""
         return self.page.locator('a[href*="/media/foto/"] img')
 
+    def read_street(self) -> str:
+        """Street and house number from the listing heading."""
+        with allure.step("Read the street of the listing"):
+            return self.heading.locator("span").first.inner_text()
+
     def open_photo_gallery(self) -> None:
         with allure.step("Open photo gallery"):
             self.page.get_by_test_id("photos").get_by_role("link").click()
@@ -46,12 +51,12 @@ class ListingDetailPage(BasePage):
         """Follow the general 'Neem contact op' link."""
         with allure.step("Open contact form"):
             self.page.get_by_role("link", name="Neem contact op").first.click()
-        self.page.wait_for_url("**/makelaar-contact/**")
+            self.page.wait_for_url("**/makelaar-contact/**")
         return ContactAgentPage(self.page)
 
     def open_viewing_request_form(self) -> ContactAgentPage:
         """Follow the viewing request link."""
         with allure.step("Open viewing request form"):
             self.page.locator('a[href*="viewingRequest=true"]').first.click()
-        self.page.wait_for_url("**/makelaar-contact/**")
+            self.page.wait_for_url("**/makelaar-contact/**")
         return ContactAgentPage(self.page)
