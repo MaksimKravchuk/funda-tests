@@ -13,6 +13,7 @@ Automated smoke test framework for [Funda](https://www.funda.nl), built with **P
 - **Python 3.15 + `uv`**: Fast, deterministic dependency resolution via `uv.lock`.
 - **Playwright + `pytest-playwright`**: Reliable auto-waiting browser automation with built-in `--browser`, `--headed`, and tracing options.
 - **Page Object Model (`pages/`)**: Thin page objects that expose actions/state and raise explicit exceptions on invalid states; all `assert` / `expect` calls belong strictly in tests.
+- **Test & Domain Models (`models/`)**: Pydantic `BaseModel` entities for structured test data (e.g. test users, search criteria) with strict typing, `SecretStr` masking, and ready-to-use JSON serialization for future API calls.
 - **Scalability (`pytest-xdist`)**: Ready for parallel execution (`-n auto`) as the suite grows toward ~200 tests.
 - **Allure (`allure-pytest`)**: Enabled by default via `pyproject.toml`; automatically attaches failure screenshots and URLs.
 - **Loguru**: Clean, env-configurable logging (`LOG_LEVEL`).
@@ -30,6 +31,8 @@ Automated smoke test framework for [Funda](https://www.funda.nl), built with **P
 ├── pages/
 │   ├── AGENTS.md              # OKF rules: locator priority, no assert/expect/sleep
 │   └── base.py                # BasePage POM foundation
+├── models/
+│   └── AGENTS.md              # OKF rules: Pydantic test/domain models, JSON-ready, SecretStr
 ├── helpers/
 │   ├── AGENTS.md              # OKF rules: typed config, logging, lint, secret handling
 │   ├── config.py              # Pydantic Settings (masks FUNDA_USER_AGENT via SecretStr)

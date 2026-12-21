@@ -30,6 +30,7 @@ Always place each distilled rule into the narrowest applicable `AGENTS.md`:
 | Scope | Target File |
 | :--- | :--- |
 | Page Objects, locators, UI actions, POM error handling | `pages/AGENTS.md` |
+| Pydantic test data & domain models | `models/AGENTS.md` |
 | Config, logging, custom lint rules, shared utilities | `helpers/AGENTS.md` |
 | Pytest fixtures, assertions, Allure usage, smoke suites | `tests/AGENTS.md` |
 | Repo-wide layout, commands, dependencies, CI, global preferences | `AGENTS.md` |

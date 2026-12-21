@@ -14,6 +14,7 @@ COPY .python-version pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-install-project --no-dev
 
 COPY pages ./pages
+COPY models ./models
 COPY helpers ./helpers
 COPY tests ./tests
 RUN uv sync --frozen --no-dev
