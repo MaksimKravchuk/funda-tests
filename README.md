@@ -105,6 +105,10 @@ The [CI workflow](.github/workflows/ci.yml) runs:
 2. `container-tests`: Builds the Docker image, executes tests inside the container, builds an **Allure Report 3** ([allurerc.json](allurerc.json)) with cached run history, posts PR/check summaries via `allure-framework/allure-action`, and uploads report artifacts.
 3. `deploy-pages`: Publishes the latest Allure 3 HTML report from `main` to GitHub Pages: `https://maksimkravchuk.github.io/funda-tests/`.
 
+## Trade-offs & Limitations
+
+- **GitHub Pages report publishing (`main` only):** GitHub Pages deploys a single static site from `main` (plus `workflow_dispatch`). Rather than adding brittle `gh-pages` branch hacks to host and clean up per-PR report subdirectories, PRs receive an inline summary comment from `allure-framework/allure-action` (keeping the demo link to the live Allure 3 UI) and attach that PR's full `allure-report` as a workflow artifact. In a production setup, this would be replaced by a dedicated test reporting platform such as **Allure TestOps** / **Allure Service** or object storage (S3/GCS) with per-run paths and TTL retention.
+
 ## AI Usage Disclosure
 
 <!-- Update before submission to accurately reflect final usage -->
