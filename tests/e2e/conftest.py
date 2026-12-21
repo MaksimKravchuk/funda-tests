@@ -1,5 +1,6 @@
 """End-to-end Playwright context configuration and Allure failure attachments."""
 
+import re
 from collections.abc import Generator
 from typing import Any
 
@@ -11,6 +12,7 @@ from playwright.sync_api import BrowserContext, Page, Route, expect
 from helpers.config import Settings
 
 _PHASE_REPORTS_KEY = pytest.StashKey[dict[str, pytest.TestReport]]()
+_THIRD_PARTY_URL = re.compile(r"^https?://(?!([\w-]+\.)*(funda\.nl|funda\.io|fstatic\.nl)[:/])")
 
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
@@ -61,8 +63,12 @@ def block_agent_requests(context: BrowserContext) -> None:
 
 @pytest.fixture
 def context(context: BrowserContext) -> BrowserContext:
-    """Keep the cookie banner away: answering it reloads the page and wipes the test's input."""
-    context.route("https://sdk.privacy-center.org/**", lambda route: route.abort())
+    """Allow Funda's own hosts only.
+
+    Third parties such as Google would receive the secret User-Agent, and the cookie banner
+    reloads the page when answered, which wipes the test's input.
+    """
+    context.route(_THIRD_PARTY_URL, lambda route: route.abort())
     return context
 
 

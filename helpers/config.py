@@ -6,7 +6,7 @@ from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _UUID_RE = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-FUNDA_UA_PATTERN = re.compile(rf"Funda Interviewee/\d+(?:\.\d+)* \({_UUID_RE}\)")
+FUNDA_UA_PATTERN = re.compile(rf"Funda Interviewee/\d+(?:\.\d+)* \((?P<token>{_UUID_RE})\)")
 _NIL_UUID = "00000000-0000-0000-0000-000000000000"
 
 

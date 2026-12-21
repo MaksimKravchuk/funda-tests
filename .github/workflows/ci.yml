@@ -18,6 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TOKEN_PATTERN: '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
+
 jobs:
   quality:
     name: Lint & Typecheck
@@ -94,6 +97,9 @@ jobs:
             exit 0
           fi
 
+          # GitHub masks only the exact secret; also mask the bare token for shortened output.
+          grep -oE "$TOKEN_PATTERN" <<< "$FUNDA_USER_AGENT" | sed 's/^/::add-mask::/'
+
           # shellcheck disable=SC2086
           docker run --rm --ipc=host \
             -e FUNDA_USER_AGENT \
@@ -103,12 +109,11 @@ jobs:
       # The report is published on public GitHub Pages: never let the token get that far.
       - name: Check Allure results for the User-Agent token
         if: always()
+        env:
+          FUNDA_USER_AGENT: ${{ secrets.FUNDA_USER_AGENT }}
         run: |
-          # Traces are zips, so their contents have to be unpacked to be searched.
-          # [^*] skips tokens that helpers/redact.py has already replaced with ***.
-          if { find allure-results -type f -exec cat {} +
-               find allure-results -name '*.zip' -exec unzip -p {} \;
-             } | grep -aqE 'Funda.{1,3}Interviewee[^*]{1,30}[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'; then
+          token=$(grep -oE "$TOKEN_PATTERN" <<< "$FUNDA_USER_AGENT" || true)
+          if [ -n "$token" ] && grep -rqF "$token" allure-results; then
             sudo rm -rf allure-results
             echo "::error::FUNDA_USER_AGENT found in Allure results. Results deleted, not published."
             exit 1

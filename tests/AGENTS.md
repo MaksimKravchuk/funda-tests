@@ -29,6 +29,7 @@ tags: [tests, pytest, playwright, smoke, allure]
 - **Never submit real contact or viewing requests** to Real Estate Agents.
 - Do not hardcode selectors directly inside tests when a Page Object should own them.
 - Do not share mutable state across tests or rely on test execution order.
+- Do not attach Playwright traces to Allure: they contain `FUNDA_USER_AGENT` in every request header.
 - Do not hardcode, print, or attach `FUNDA_USER_AGENT` in tests or Allure attachments.
 
 ## Verification

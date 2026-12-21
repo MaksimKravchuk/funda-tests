@@ -6,7 +6,7 @@ import pytest
 
 from helpers.config import Settings
 from helpers.logging import configure_logging
-from helpers.redact import redact_files
+from helpers.redact import redact_allure_results
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -17,12 +17,11 @@ def pytest_configure(config: pytest.Config) -> None:
 
 @pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session: pytest.Session) -> None:
-    """Strip the token from Allure results and Playwright traces once all workers are done."""
+    """Strip the token from Allure results once all workers are done."""
     if hasattr(session.config, "workerinput"):
         return
-    for option in ("--alluredir", "--output"):
-        if directory := session.config.getoption(option):
-            redact_files(Path(directory))
+    if directory := session.config.getoption("--alluredir"):
+        redact_allure_results(Path(directory))
 
 
 @pytest.fixture(scope="session")

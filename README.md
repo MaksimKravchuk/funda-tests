@@ -62,7 +62,7 @@ That is 14 smoke tests. The other 12 pairwise combinations of the rental filters
 │   ├── lint.py                # Custom AST linter (NO_SLEEP, NO_ASSERT_IN_POM, NO_EXPECT_IN_POM)
 │   ├── logging.py             # Loguru configuration
 │   ├── pairwise.py            # Pairwise (2-way) case generator
-│   └── redact.py              # Strips the token from logs, Allure results and traces
+│   └── redact.py              # Strips the token from logs and Allure results
 ├── tests/
 │   ├── AGENTS.md              # OKF rules: assertions, POM usage, parallel smoke suites
 │   ├── conftest.py            # Base shared config (logging, session settings)
@@ -138,9 +138,10 @@ The [CI workflow](.github/workflows/ci.yml) runs:
 
 - **Tests run against live production data:** listings change constantly, so tests compare pages with each other (e.g. the address in the results and on the listing) instead of using fixed values. Counts and specific listings are never asserted.
 - **Rental filters check the URL, not every listing:** a filter that reaches the URL but is ignored by the backend would not be caught.
-- **The cookie banner is blocked, not tested:** answering it reloads the page at a random moment, which made tests flaky. The banner deserves its own test.
+- **No Playwright traces in reports:** a trace records every API call with its headers, so it contains the token many times, and the report is public. Tracing is therefore off, in CI too. To debug a failure, run locally with `--tracing retain-on-failure` and do not share the resulting `test-results/` folder.
+- **Third-party requests are blocked:** only Funda's own hosts are allowed. Otherwise Google and others would receive the secret User-Agent and test traffic would end up in analytics. This also blocks the cookie banner, which reloads the page at a random moment. Problems caused by third-party scripts, and the banner itself, are therefore not tested.
 - **Not covered:** logging in, saving favourites (both need a test account), sorting, pagination, map view, mobile and browsers other than Chromium.
-- **The token in public reports:** pytest tracebacks print fixture values, so a browser start-up failure could have exposed `FUNDA_USER_AGENT` in the public Allure report. Playwright traces contain it in every request header. The value now hides itself in tracebacks, [helpers/redact.py](helpers/redact.py) strips it from logs, Allure results and traces after each run, and CI deletes the results and fails if the token is still found in them.
+- **The token in public reports:** pytest tracebacks print fixture values, so a browser start-up failure could have exposed `FUNDA_USER_AGENT` in the public Allure report. The value now hides itself in tracebacks, [helpers/redact.py](helpers/redact.py) strips it from logs and Allure results, and CI deletes the results and fails if the token is still found in them.
 
 ## AI Usage Disclosure
 
