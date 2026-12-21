@@ -23,6 +23,7 @@ Page Objects encapsulating Funda UI locators, navigation, and user actions, inhe
 - Wrap domain-level user actions in `allure.step(...)` for readable Allure reports.
 - Raise explicit exceptions (`ValueError`, `RuntimeError`, etc.) when preconditions fail or expected UI state is invalid/missing.
 - Return domain data, state values, locators (for test-side `expect`), or the next Page Object.
+- Call `self.wait_until_interactive()` before the first click or input on a freshly loaded page: Funda ignores both until Nuxt has hydrated, even after `load`.
 - Rely on Playwright's built-in auto-waiting (`locator.wait_for(...)`, actionability checks).
 
 ## Anti-Patterns (Don't)

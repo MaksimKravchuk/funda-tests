@@ -10,6 +10,15 @@ FUNDA_UA_PATTERN = re.compile(rf"Funda Interviewee/\d+(?:\.\d+)* \({_UUID_RE}\)"
 _NIL_UUID = "00000000-0000-0000-0000-000000000000"
 
 
+class _RedactedStr(str):
+    """Usable as a plain string, but hidden in tracebacks, which end up in the public report."""
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:
+        return "'**********'"
+
+
 class Settings(BaseSettings):
     """Framework settings loaded from env vars (and gitignored .env locally)."""
 
@@ -45,4 +54,4 @@ class Settings(BaseSettings):
                 "FUNDA_USER_AGENT has an invalid format. Expected "
                 "'Funda Interviewee/<version> (<uuid>)' with a real non-nil UUID."
             )
-        return value
+        return _RedactedStr(value)

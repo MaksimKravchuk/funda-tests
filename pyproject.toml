@@ -40,6 +40,7 @@ addopts = [
 ]
 markers = [
     "smoke: Release-confidence smoke tests against Funda",
+    "regression: Wider coverage, run on demand instead of on every release",
 ]
 
 [tool.ruff]

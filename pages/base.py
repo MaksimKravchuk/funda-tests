@@ -27,5 +27,9 @@ class BasePage:
             self.page.goto(target, wait_until="domcontentloaded")
         return self
 
+    def wait_until_interactive(self) -> None:
+        """Wait for Nuxt hydration; earlier clicks are ignored and typed text is wiped."""
+        self.page.wait_for_function("() => window.useNuxtApp?.().isHydrating === false")
+
     def title(self) -> str:
         return self.page.title()

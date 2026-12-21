@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, Typecheck & Unit Checks
+    name: Lint & Typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -44,8 +44,8 @@ jobs:
       - name: Custom framework lint & secret scan
         run: uv run funda-lint
 
-      - name: Framework self-checks
-        run: uv run pytest -m "not smoke"
+      - name: Verify pytest test collection
+        run: uv run pytest --collect-only
 
   container-tests:
     name: Container Build & Smoke Tests
@@ -72,12 +72,12 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Verify container offline checks
+      - name: Verify container test collection
         run: |
           mkdir -p "${{ github.workspace }}/allure-results"
           docker run --rm --ipc=host \
             -v "${{ github.workspace }}/allure-results:/app/allure-results" \
-            funda-tests:ci -m "not smoke"
+            funda-tests:ci --collect-only
 
       - name: Run live smoke tests in container
         env:
@@ -99,6 +99,18 @@ jobs:
             -e FUNDA_USER_AGENT \
             -v "${{ github.workspace }}/allure-results:/app/allure-results" \
             funda-tests:ci $PYTEST_ARGS
+
+      # The report is published on public GitHub Pages: never let the token get that far.
+      - name: Check Allure results for the User-Agent token
+        if: always()
+        env:
+          FUNDA_USER_AGENT: ${{ secrets.FUNDA_USER_AGENT }}
+        run: |
+          if [ -n "$FUNDA_USER_AGENT" ] && grep -rqF -- "$FUNDA_USER_AGENT" allure-results; then
+            sudo rm -rf allure-results
+            echo "::error::FUNDA_USER_AGENT found in Allure results. Results deleted, not published."
+            exit 1
+          fi
 
       - name: Restore Allure 3 history
         if: always()

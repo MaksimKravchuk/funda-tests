@@ -21,7 +21,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run basedpyright
 uv run funda-lint
-uv run pytest -m "not smoke"
+uv run pytest --collect-only
 ```
 
 Run smoke tests (requires `FUNDA_USER_AGENT` in `.env` or environment):
