@@ -16,6 +16,10 @@ pytestmark = pytest.mark.usefixtures("block_agent_requests")
 @allure.story("Request form")
 @pytest.mark.parametrize("viewing", [False, True], ids=["contact", "viewing"])
 def test_request_form_opens_for_listing(page: Page, viewing: bool) -> None:
+    allure.dynamic.title(
+        f"{'Viewing request' if viewing else 'Contact'} form opens for the listing"
+    )
+
     with allure.step("Setup: open a listing for sale"):
         listing_page = (
             SearchResultsPage(page).open_for(ListingType.BUY, "Amsterdam").open_first_listing()
@@ -43,6 +47,7 @@ def test_request_form_opens_for_listing(page: Page, viewing: bool) -> None:
 
 @allure.feature("Contact agent")
 @allure.story("Validation")
+@allure.title("Contact form rejects an invalid e-mail address")
 def test_contact_form_validates_email(page: Page) -> None:
     with allure.step("Setup: open the contact form of a listing for sale"):
         contact_page = (

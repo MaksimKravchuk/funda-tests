@@ -12,6 +12,7 @@ from pages.home import HomePage
 # Only proves that visitors can reach the login form: logging in needs a test account.
 @allure.feature("Account access")
 @allure.story("Login form")
+@allure.title("Login form opens from the header")
 def test_login_form_opens_from_header(page: Page) -> None:
     login_page = HomePage(page).open().open_login()
 
@@ -26,6 +27,7 @@ def test_login_form_opens_from_header(page: Page) -> None:
 
 @allure.feature("Account access")
 @allure.story("Login-gated pages")
+@allure.title("Favorieten asks an anonymous visitor to log in")
 def test_favourites_ask_anonymous_visitor_to_log_in(page: Page) -> None:
     favourites_page = FavouritesPage(page).open()
 

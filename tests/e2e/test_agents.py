@@ -14,6 +14,8 @@ from pages.agents import AgentResultsPage, AgentSearchPage
 @allure.story("Search by area")
 @pytest.mark.parametrize("service", list(AgentService), ids=lambda value: value.value)
 def test_search_agents_by_area(page: Page, service: AgentService) -> None:
+    allure.dynamic.title(f"Search agents in Amsterdam for service '{service.value}'")
+
     results_page = AgentSearchPage(page).open_for(service).search_by_area("Amsterdam")
 
     with allure.step(f"Check: results are for Amsterdam and service '{service.value}'"):
@@ -28,6 +30,7 @@ def test_search_agents_by_area(page: Page, service: AgentService) -> None:
 
 @allure.feature("Find an agent")
 @allure.story("Agent profile")
+@allure.title("Agent profile opens from the results")
 def test_agent_profile_opens_from_results(page: Page) -> None:
     with allure.step("Setup: find an agent in the results"):
         results_page = AgentResultsPage(page).open()
