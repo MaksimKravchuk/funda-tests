@@ -14,6 +14,8 @@ from pages.search_results import SearchResultsPage
 @allure.story("Key listing information")
 @pytest.mark.parametrize("listing_type", list(ListingType), ids=lambda value: value.value)
 def test_listing_shows_key_information(page: Page, listing_type: ListingType) -> None:
+    allure.dynamic.title(f"{listing_type.tab_label} listing shows its key information")
+
     with allure.step("Setup: find a listing in the search results"):
         results_page = SearchResultsPage(page).open_for(listing_type, "Amsterdam")
         with allure.step("Check: the results are shown"):
@@ -34,6 +36,7 @@ def test_listing_shows_key_information(page: Page, listing_type: ListingType) ->
 
 @allure.feature("Listing detail")
 @allure.story("Photo gallery")
+@allure.title("Photo gallery opens and loads the first photo")
 def test_listing_photo_gallery_opens(page: Page) -> None:
     with allure.step("Setup: open a listing for sale"):
         listing_page = (

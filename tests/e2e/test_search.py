@@ -120,6 +120,7 @@ def test_rental_search_pairwise_filters(page: Page, criteria: RentalSearchCriter
 # The pairwise test proves that filters reach the URL; this one, that the results respect the URL.
 @allure.feature("Search")
 @allure.story("Results match the filters")
+@allure.title("Rental results match price, floor area and bedroom filters")
 def test_rental_results_match_filters(page: Page) -> None:
     results_page = SearchResultsPage(page).open(
         "/zoeken/huur/?selected_area=amsterdam&price=1000-2000&floor_area=75-&bedrooms=2-"
