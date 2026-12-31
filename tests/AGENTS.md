@@ -21,7 +21,7 @@ tags: [tests, pytest, playwright, smoke, allure]
 - Wrap test preparation in `with allure.step("Setup: ...")` and fixture bodies in `with allure.step(...)`. Page Object actions already are steps, so don't wrap them again.
 - Never put `FUNDA_USER_AGENT` in a step title.
 - Drive Funda interactions through Page Objects from `pages/` rather than scattering raw locators in test files.
-- Keep five suites, one file each, without `smoke`/`regression` markers: all tests always run. Agree on new tests with the owner first.
+- The five E2E suites each have their own file. Run all tests together without `smoke` or `regression` markers.
 - Annotate suites cleanly with Allure (`@allure.feature`, `@allure.story`, `@allure.title`).
 - Use the `block_agent_requests` fixture in every test that opens a contact or viewing request form.
 - Compare live pages with each other instead of asserting fixed listings, prices, or counts.
